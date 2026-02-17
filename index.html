@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аналитическая записка Д-10 | BI-аналитика</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{
+            --blue-900:#0f1d3d;--blue-700:#1a3a7a;--blue-600:#2054a8;--blue-500:#2b6bd6;--blue-400:#4a8af0;--blue-300:#7eaff7;--blue-200:#b3d1fc;--blue-100:#e0edff;--blue-50:#f0f6ff;
+            --orange:#e8772e;--orange-l:#f5b070;--red:#e04040;--red-l:#f87171;--green:#1da05a;--green-l:#4ade80;--yellow:#e8a820;
+            --g900:#1a1d24;--g700:#3a3f4c;--g600:#5a6070;--g500:#7a8090;--g400:#9aa0b0;--g300:#c0c4d0;--g200:#dfe2ea;--g100:#f0f2f6;--g50:#f8f9fb;--w:#fff;
+            --r:12px;--rl:16px;
+            --sh:0 4px 16px rgba(0,0,0,.07);--sh2:0 2px 8px rgba(0,0,0,.05);
+        }
+        body{font-family:'Manrope',sans-serif;background:var(--g50);color:var(--g900);line-height:1.6;-webkit-font-smoothing:antialiased}
+        .container{max-width:1140px;margin:0 auto;padding:0 28px}
+        .mono{font-family:'JetBrains Mono',monospace}
+
+        /* HERO */
+        .hero{background:linear-gradient(135deg,#1a3a7a 0%,#2b6bd6 60%,#4a8af0 100%);padding:52px 0 44px;position:relative;overflow:hidden}
+        .hero::before{content:'';position:absolute;top:-200px;right:-100px;width:500px;height:500px;border-radius:50%;background:rgba(255,255,255,.04)}
+        .hero-inner{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;position:relative;z-index:1}
+        .hero-text{flex:1}
+        .hero-label{font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--orange);margin-bottom:10px}
+        .hero h1{font-size:34px;font-weight:800;color:var(--w);line-height:1.15;margin-bottom:10px}
+        .hero-sub{font-size:14px;color:rgba(255,255,255,.65)}
+        .hero-badge{background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:var(--rl);padding:18px 26px;text-align:center;min-width:190px}
+        .hero-badge-label{font-size:11px;font-weight:600;color:rgba(255,255,255,.65);margin-bottom:2px}
+        .hero-badge-val{font-family:'JetBrains Mono',monospace;font-size:38px;font-weight:700;color:var(--w)}
+        .hero-badge-tag{display:inline-block;margin-top:6px;font-size:10px;font-weight:700;color:var(--orange);background:rgba(232,119,46,.15);padding:3px 10px;border-radius:20px}
+
+        /* SECTION */
+        .section{padding:44px 0 0}
+        .sec-t{font-size:20px;font-weight:700;color:var(--g900);margin-bottom:6px;padding-left:14px;border-left:4px solid var(--blue-500)}
+        .sec-d{font-size:14px;color:var(--g600);margin-bottom:28px;max-width:860px}
+
+        /* STAT CARDS */
+        .cards{display:grid;gap:16px;margin-bottom:32px}
+        .c3{grid-template-columns:1fr 1fr 1fr}
+        .c4{grid-template-columns:1fr 1fr 1fr 1fr}
+        .card{background:var(--w);border-radius:var(--rl);padding:24px;border:1px solid var(--g200);transition:box-shadow .2s}
+        .card:hover{box-shadow:var(--sh)}
+        .card--bl{border-left:4px solid var(--blue-500)}
+        .card--or{border-left:4px solid var(--orange)}
+        .card--re{border-left:4px solid var(--red)}
+        .card--gr{border-left:4px solid var(--green)}
+        .card--info{border-left:4px solid var(--g400);background:var(--g50)}
+        .cl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--g500);margin-bottom:6px}
+        .cv{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700;color:var(--blue-900);line-height:1.1}
+        .cv span{font-size:16px;font-weight:500;color:var(--g500)}
+        .ct{display:inline-block;margin-top:8px;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px}
+        .ct-bl{color:var(--blue-600);background:var(--blue-100)}
+        .ct-or{color:var(--orange);background:rgba(232,119,46,.1)}
+        .ct-re{color:var(--red);background:rgba(224,64,64,.1)}
+        .ct-gr{color:var(--green);background:rgba(29,160,90,.1)}
+        .ci-t{font-size:14px;font-weight:700;color:var(--g900);margin-bottom:6px}
+        .ci-tx{font-size:12px;color:var(--g600);line-height:1.55}
+
+        /* CHARTS */
+        .cg{display:grid;gap:16px;margin-bottom:32px}
+        .cb{background:var(--w);border-radius:var(--rl);padding:22px;border:1px solid var(--g200)}
+        .cb-t{font-size:14px;font-weight:700;color:var(--g900);margin-bottom:3px}
+        .cb-d{font-size:11px;color:var(--g500);margin-bottom:14px}
+        .cw{position:relative}
+
+        /* RANKING BARS */
+        .rk-item{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+        .rk-name{width:100px;font-size:12px;font-weight:500;color:var(--g700);text-align:right;flex-shrink:0}
+        .rk-bar-w{flex:1;height:26px;background:var(--g100);border-radius:5px;overflow:hidden}
+        .rk-bar{height:100%;border-radius:5px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;transition:width .6s}
+        .rk-bar span{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--w)}
+
+        /* INSIGHTS */
+        .ig{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:32px}
+        .ic{background:var(--w);border-radius:var(--r);padding:18px;border:1px solid var(--g200)}
+        .ic--r{border-left:4px solid var(--red)}.ic--o{border-left:4px solid var(--orange)}.ic--b{border-left:4px solid var(--blue-500)}.ic--g{border-left:4px solid var(--green)}
+        .id{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+        .id-r{background:var(--red)}.id-o{background:var(--orange)}.id-b{background:var(--blue-500)}.id-g{background:var(--green)}
+        .it{font-size:13px;font-weight:700;color:var(--g900);margin-bottom:4px}
+        .ix{font-size:12px;color:var(--g600);line-height:1.5}
+        .ix b{color:var(--g900)}
+
+        /* TABLE */
+        .tw{background:var(--w);border-radius:var(--rl);border:1px solid var(--g200);overflow:hidden;margin-bottom:32px}
+        table{width:100%;border-collapse:collapse}
+        thead th{background:var(--blue-900);color:var(--w);font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;padding:12px 14px;text-align:left;white-space:nowrap}
+        tbody td{padding:10px 14px;font-size:13px;color:var(--g700);border-bottom:1px solid var(--g100)}
+        tbody tr:hover{background:var(--blue-50)}
+        .tr-total{background:var(--blue-900)!important}
+        .tr-total td{color:var(--w)!important;font-weight:700!important;border:none!important}
+        td.n{font-family:'JetBrains Mono',monospace;font-size:12px;text-align:right}
+        td.c{text-align:center}
+        .pL{color:var(--red);font-weight:700}.pM{color:var(--orange);font-weight:600}.pG{color:var(--green);font-weight:600}
+
+        /* RISK BADGE */
+        .rb{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.5px}
+        .rb-c{background:rgba(224,64,64,.12);color:var(--red)}.rb-h{background:rgba(232,119,46,.12);color:var(--orange)}.rb-m{background:rgba(43,107,214,.12);color:var(--blue-500)}.rb-l{background:rgba(29,160,90,.12);color:var(--green)}
+
+        /* SCENARIO TABS */
+        .st{display:flex;gap:6px;margin-bottom:16px}
+        .stb{font-size:12px;font-weight:600;padding:7px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--g200);transition:all .15s;background:var(--w)}
+        .stb.active{background:var(--blue-100);color:var(--blue-600);border-color:var(--blue-200)}
+        .stb:not(.active){color:var(--g500)}
+        .stb:hover:not(.active){border-color:var(--g400);color:var(--g700)}
+
+        /* PROGRESS */
+        .pb{height:6px;background:var(--g100);border-radius:3px;overflow:hidden;margin-top:5px}
+        .pf{height:100%;border-radius:3px}
+
+        /* HEATMAP */
+        .hm-row{display:flex;gap:3px;margin-bottom:3px;align-items:center}
+        .hm-label{width:90px;font-size:10px;font-weight:500;color:var(--g600);text-align:right;padding-right:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .hm-cell{flex:1;height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;cursor:pointer;transition:transform .1s}
+        .hm-cell:hover{transform:scale(1.06);z-index:2;position:relative;box-shadow:0 0 10px rgba(0,0,0,.15)}
+        .hm-hdr{display:flex;gap:3px;margin-bottom:4px;padding-left:93px}
+        .hm-hdr span{flex:1;text-align:center;font-size:9px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.4px}
+
+        /* FOOTER */
+        .footer{padding:28px 0;border-top:1px solid var(--g200);margin-top:20px}
+        .footer-t{font-size:11px;color:var(--g400);line-height:1.6}
+        .divider{height:1px;background:var(--g200);margin:40px 0}
+
+        /* ANIMATION */
+        @keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+        .a{animation:fu .5s ease forwards;opacity:0}
+        .a1{animation-delay:.05s}.a2{animation-delay:.1s}.a3{animation-delay:.15s}.a4{animation-delay:.2s}
+
+        /* BI CARD */
+        .bi-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:32px}
+        .bi-card{background:var(--w);border:1px solid var(--g200);border-radius:var(--r);padding:18px}
+        .bi-card-t{font-size:13px;font-weight:700;color:var(--blue-600);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+        .bi-card-tx{font-size:12px;color:var(--g600);line-height:1.55}
+
+        /* RESPONSIVE */
+        @media(max-width:800px){.c3,.c4,.cg.c2,.ig,.bi-grid{grid-template-columns:1fr}.hero-inner{flex-direction:column}.hero h1{font-size:26px}}
+        .c2{grid-template-columns:1fr 1fr}
+        .c21{grid-template-columns:2fr 1fr}
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+    <div class="container">
+        <div class="hero-inner">
+            <div class="hero-text a">
+                <div class="hero-label">Аналитическая записка</div>
+                <h1>Обеспеченность учебниками<br>по форме Д-10</h1>
+                <p class="hero-sub">ГУ «Окуу Китеби» | Данные на 26.12.2025 | BI-аналитика и прогнозирование</p>
+            </div>
+            <div class="hero-badge a a2">
+                <div class="hero-badge-label">Средняя обеспеченность</div>
+                <div class="hero-badge-val">74,42<span style="font-size:16px">%</span></div>
+                <div class="hero-badge-tag">Требует внимания</div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- ========== 1. ТЕКУЩЕЕ ПОЛОЖЕНИЕ ========== -->
+    <section class="section">
+        <h2 class="sec-t a">Текущее положение: Обеспеченность учебниками</h2>
+        <p class="sec-d a a1">Согласно сводному отчёту Д-10 от 26 декабря 2025 года, средняя обеспеченность учебниками составляет 74,42%. Каждый четвёртый ученик не полностью обеспечен, а около 30% фонда не задействовано.</p>
+
+        <div class="cards c3 a a1">
+            <div class="card card--bl"><div class="cl">Учащихся по республике</div><div class="cv">1 418 640</div><div class="ct ct-bl">в 9 регионах</div></div>
+            <div class="card card--or"><div class="cl">Обеспеченность фондом</div><div class="cv">74,42<span>%</span></div><div class="ct ct-or">Ниже целевого уровня</div></div>
+            <div class="card card--info"><div class="ci-t">Что это значит?</div><div class="ci-tx">Из 12,7 млн учебников реально используется лишь 8,8 млн (69,83%). Около 3,8 млн экземпляров простаивают — устаревшие издания или несоответствие предметным потребностям школ.</div></div>
+        </div>
+
+        <!-- Rankings -->
+        <h2 class="sec-t a">Региональный срез: Обеспеченность и использование</h2>
+        <p class="sec-d a a1">Разрыв между лидерами (Талас — 81,68%) и аутсайдерами (Бишкек — 62,39%) составляет почти 20 п.п.</p>
+        <div class="cg c2 a a1">
+            <div class="cb"><div class="cb-t">Обеспеченность по фонду (%)</div><div class="cb-d">Рейтинг регионов — от наибольшего к наименьшему</div><div id="rk1"></div></div>
+            <div class="cb"><div class="cb-t">Использование фонда (%)</div><div class="cb-d">Доля учебников, выданных учащимся</div><div id="rk2"></div></div>
+        </div>
+
+        <!-- Charts -->
+        <div class="cg c2 a a2">
+            <div class="cb"><div class="cb-t">Обеспеченность и использование по регионам</div><div class="cb-d">Сравнение % обеспеченности и % использования по фонду</div><div class="cw" style="height:280px"><canvas id="ch1"></canvas></div></div>
+            <div class="cb"><div class="cb-t">Структура учебного фонда (2025)</div><div class="cb-d">Используемый vs неиспользуемый фонд</div><div class="cw" style="height:280px"><canvas id="ch2"></canvas></div></div>
+        </div>
+
+        <!-- Data table -->
+        <h2 class="sec-t a">Сводные данные по форме Д-10</h2><p class="sec-d a a1"></p>
+        <div class="tw a a2">
+            <table>
+                <thead><tr><th>№</th><th>Область / город</th><th>Районов</th><th>Учащихся</th><th>Общий фонд</th><th>Используется</th><th>% обесп.</th><th>% исп.</th></tr></thead>
+                <tbody>
+                <tr><td>1</td><td>Бишкек ш.</td><td class="c">4</td><td class="n">238 667</td><td class="n">1 808 211</td><td class="n">1 100 098</td><td class="c pL">62,39%</td><td class="c pL">60,84%</td></tr>
+                <tr><td>2</td><td>Ош ш.</td><td class="c">1</td><td class="n">93 494</td><td class="n">698 731</td><td class="n">517 146</td><td class="c pM">67,49%</td><td class="c">74,01%</td></tr>
+                <tr><td>3</td><td>Баткен</td><td class="c">6</td><td class="n">129 140</td><td class="n">1 184 445</td><td class="n">850 383</td><td class="c">74,67%</td><td class="c">71,80%</td></tr>
+                <tr><td>4</td><td>Жалал-Абад</td><td class="c">13</td><td class="n">280 050</td><td class="n">2 542 951</td><td class="n">1 856 948</td><td class="c">79,44%</td><td class="c">73,02%</td></tr>
+                <tr><td>5</td><td>Нарын</td><td class="c">6</td><td class="n">61 609</td><td class="n">691 720</td><td class="n">517 881</td><td class="c pG">81,62%</td><td class="c pG">74,87%</td></tr>
+                <tr><td>6</td><td>Ош обл.</td><td class="c">8</td><td class="n">264 212</td><td class="n">2 411 780</td><td class="n">1 668 383</td><td class="c">70,89%</td><td class="c pM">69,18%</td></tr>
+                <tr><td>7</td><td>Талас</td><td class="c">5</td><td class="n">57 128</td><td class="n">589 318</td><td class="n">449 930</td><td class="c pG">81,68%</td><td class="c pG">76,35%</td></tr>
+                <tr><td>8</td><td>Чүй</td><td class="c">9</td><td class="n">191 394</td><td class="n">1 653 869</td><td class="n">1 093 690</td><td class="c">75,02%</td><td class="c pM">66,13%</td></tr>
+                <tr><td>9</td><td>Ысык-Көл</td><td class="c">7</td><td class="n">102 946</td><td class="n">1 084 264</td><td class="n">789 234</td><td class="c">76,61%</td><td class="c">72,79%</td></tr>
+                <tr class="tr-total"><td></td><td>ИТОГО ПО РЕСПУБЛИКЕ</td><td class="c">—</td><td class="n">1 418 640</td><td class="n">12 665 289</td><td class="n">8 843 693</td><td class="c">74,42%</td><td class="c">69,83%</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- KEY INSIGHTS -->
+        <h2 class="sec-t a">Ключевые выводы</h2><p class="sec-d"></p>
+        <div class="ig a a1">
+            <div class="ic ic--r"><div class="it"><span class="id id-r"></span>Критический дефицит в Бишкеке</div><div class="ix">Наибольший контингент (238 667 уч.) при худших показателях: обеспеченность <b>62,39%</b>, использование <b>60,84%</b>. Почти 40% фонда простаивает.</div></div>
+            <div class="ic ic--o"><div class="it"><span class="id id-o"></span>30% фонда не используется</div><div class="ix">Из 12,7 млн учебников выдано лишь 8,8 млн. Неиспользуемые <b>3 821 596 экз.</b> — устаревшие или не соответствующие программам.</div></div>
+            <div class="ic ic--b"><div class="it"><span class="id id-b"></span>Структурная несбалансированность</div><div class="ix">При <b>8,9 учебника на ученика</b> обеспеченность лишь 74%. Дефицит предметный и языковой — учебники есть, но не те.</div></div>
+            <div class="ic ic--g"><div class="it"><span class="id id-g"></span>Успех малых регионов</div><div class="ix">Талас (<b>81,68%</b>) и Нарын (<b>81,62%</b>) — лидеры по обоим показателям. Их опыт можно масштабировать.</div></div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ========== 2. АНАЛИЗ ПО ПРЕДМЕТАМ ========== -->
+    <section class="section">
+        <h2 class="sec-t a">Анализ по предметам</h2>
+        <p class="sec-d a a1">Детализация на примере школы А.Айымбетова (Чаткальский район). Для каждого предмета: контингент, фонд, нормативная потребность, дефицит/профицит, обеспеченность, оборачиваемость и износ.</p>
+
+        <div class="tw a a2">
+            <table>
+                <thead><tr><th>Предмет</th><th>Классы</th><th>Учен.</th><th>Фонд</th><th>Исп.</th><th>Норма</th><th>±Дефицит</th><th>% обесп.</th><th>Обор-сть</th><th>Износ</th><th>Риск</th></tr></thead>
+                <tbody id="subjectTbody"></tbody>
+            </table>
+        </div>
+
+        <div class="cg c21 a a2">
+            <div class="cb"><div class="cb-t">Обеспеченность по предметам</div><div class="cb-d">% обеспеченности — горизонтальный рейтинг</div><div class="cw" style="height:380px"><canvas id="chSubj"></canvas></div></div>
+            <div class="cb"><div class="cb-t">Индикаторы критического риска</div><div class="cb-d">Предметы с обеспеченностью <60%</div><div id="riskInd"></div></div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ========== 3. ПРОГНОЗИРОВАНИЕ ========== -->
+    <section class="section">
+        <h2 class="sec-t a">Прогнозирование на 2026–2030</h2>
+        <p class="sec-d a a1">Моделирование с учётом: рост контингента +3-3,5%/год, коэффициент выбытия 8-10%/год, переход на 12-летнее образование, обновление программ (Take Off with English, Сингапурская математика).</p>
+
+        <div class="st a a1">
+            <div class="stb active" onclick="setSc('base',this)">📊 Базовый</div>
+            <div class="stb" onclick="setSc('opt',this)">🟢 Оптимистичный</div>
+            <div class="stb" onclick="setSc('stress',this)">🔴 Стресс-сценарий</div>
+        </div>
+
+        <div class="cg c2 a a2">
+            <div class="cb"><div class="cb-t">Прогноз обеспеченности (%)</div><div class="cb-d">3 сценария до 2030 года с целевой линией 80%</div><div class="cw" style="height:300px"><canvas id="chFc"></canvas></div></div>
+            <div class="cb"><div class="cb-t">Контингент vs Фонд</div><div class="cb-d">Рост числа учащихся vs пополнение фонда</div><div class="cw" style="height:300px"><canvas id="chPF"></canvas></div></div>
+        </div>
+
+        <!-- Scenario table -->
+        <div class="tw a a3">
+            <table>
+                <thead><tr><th>Показатель</th><th>2025 (факт)</th><th>2026</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th></tr></thead>
+                <tbody>
+                <tr><td colspan="7" style="font-weight:700;color:var(--green);font-size:10px;text-transform:uppercase;letter-spacing:1px;padding-top:14px;background:rgba(29,160,90,.06)">🟢 Оптимистичный</td></tr>
+                <tr><td>% обеспеченности</td><td class="n">74,42%</td><td class="n">76,0%</td><td class="n">78,5%</td><td class="n pG">81,0%</td><td class="n pG">83,5%</td><td class="n pG">86,0%</td></tr>
+                <tr><td>Доп. закупка (тыс. экз.)</td><td class="n">—</td><td class="n">800</td><td class="n">1 300</td><td class="n">1 400</td><td class="n">1 300</td><td class="n">1 300</td></tr>
+                <tr><td>Бюджет (млн сом)</td><td class="n">—</td><td class="n">360</td><td class="n">585</td><td class="n">630</td><td class="n">585</td><td class="n">585</td></tr>
+                <tr><td colspan="7" style="font-weight:700;color:var(--blue-600);font-size:10px;text-transform:uppercase;letter-spacing:1px;padding-top:14px;background:rgba(43,107,214,.06)">📊 Базовый</td></tr>
+                <tr><td>% обеспеченности</td><td class="n">74,42%</td><td class="n">73,1%</td><td class="n">71,5%</td><td class="n pM">70,2%</td><td class="n pM">69,0%</td><td class="n pM">67,8%</td></tr>
+                <tr><td>Дефицит нарастающий (тыс.)</td><td class="n">—</td><td class="n">180</td><td class="n">350</td><td class="n">520</td><td class="n">700</td><td class="n">900</td></tr>
+                <tr><td>Бюджет (млн сом)</td><td class="n">—</td><td class="n">81</td><td class="n">158</td><td class="n">234</td><td class="n">315</td><td class="n">405</td></tr>
+                <tr><td colspan="7" style="font-weight:700;color:var(--red);font-size:10px;text-transform:uppercase;letter-spacing:1px;padding-top:14px;background:rgba(224,64,64,.06)">🔴 Стресс-сценарий</td></tr>
+                <tr><td>% обеспеченности</td><td class="n">74,42%</td><td class="n pM">71,0%</td><td class="n pM">67,5%</td><td class="n pL">63,0%</td><td class="n pL">59,0%</td><td class="n pL">55,0%</td></tr>
+                <tr><td>Дефицит нарастающий (тыс.)</td><td class="n">—</td><td class="n">420</td><td class="n">950</td><td class="n">1 620</td><td class="n">2 400</td><td class="n">3 300</td></tr>
+                <tr><td>Потери бюджета (млн сом)</td><td class="n">—</td><td class="n">189</td><td class="n">428</td><td class="n">729</td><td class="n">1 080</td><td class="n">1 485</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Risk zones -->
+        <div class="cg c2 a a3">
+            <div class="cb"><div class="cb-t">Зоны риска: предметы к 2028 г.</div><div class="cb-d">Предметы с максимальным ожидаемым дефицитом</div><div id="riskSubj"></div></div>
+            <div class="cb"><div class="cb-t">Зоны риска: регионы</div><div class="cb-d">По росту контингента и текущему дефициту</div><div id="riskReg"></div></div>
+        </div>
+
+        <!-- Financial -->
+        <div class="cards c3 a a3">
+            <div class="card card--gr"><div class="cl">Оптимистичный: инвестиции за 5 лет</div><div class="cv" style="color:var(--green)">2 745<span> млн сом</span></div><div class="ct ct-gr">Обеспеченность → 86%</div></div>
+            <div class="card card--bl"><div class="cl">Базовый: стоимость бездействия</div><div class="cv" style="color:var(--orange)">1 193<span> млн сом</span></div><div class="ct ct-or">Обеспеченность → 67,8%</div></div>
+            <div class="card card--re"><div class="cl">Стресс: потери бюджета</div><div class="cv" style="color:var(--red)">3 911<span> млн сом</span></div><div class="ct ct-re">Обеспеченность → 55%</div></div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ========== 4. ТЕПЛОВАЯ КАРТА ========== -->
+    <section class="section">
+        <h2 class="sec-t a">Тепловая карта дефицита</h2>
+        <p class="sec-d a a1">Обеспеченность по ступеням образования в разрезе регионов. Оценка на основе структуры фонда.</p>
+        <div class="cb a a2" style="margin-bottom:32px">
+            <div class="hm-hdr"><span>1-4 кл</span><span>5-9 кл</span><span>10-11 кл</span><span>Общий</span><span>Исп-е</span></div>
+            <div id="heatmap"></div>
+            <div style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap">
+                <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--g500)"><div style="width:14px;height:14px;border-radius:3px;background:#dcfce7"></div> >80%</div>
+                <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--g500)"><div style="width:14px;height:14px;border-radius:3px;background:#dbeafe"></div> 70-80%</div>
+                <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--g500)"><div style="width:14px;height:14px;border-radius:3px;background:#fef3c7"></div> 60-70%</div>
+                <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--g500)"><div style="width:14px;height:14px;border-radius:3px;background:#fee2e2"></div> <60%</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ========== 5. BI-СТРУКТУРА ========== -->
+    <section class="section">
+        <h2 class="sec-t a">BI-структура дашборда</h2>
+        <p class="sec-d a a1">Рекомендуемая архитектура BI-системы для мониторинга обеспеченности учебниками в режиме реального времени.</p>
+        <div class="bi-grid a a2">
+            <div class="bi-card"><div class="bi-card-t">📌 Основные KPI</div><div class="bi-card-tx">Обеспеченность %, использование %, дефицит (экз./%), оборачиваемость фонда, коэф. износа, стоимость дефицита (сом). Карточки с трендовыми индикаторами ↑↓.</div></div>
+            <div class="bi-card"><div class="bi-card-t">🔍 Фильтры</div><div class="bi-card-tx">Каскадная фильтрация: Страна → Область → Район → Школа. Дополнительно: предмет, класс, язык обучения, учебный год, год издания.</div></div>
+            <div class="bi-card"><div class="bi-card-t">🗺️ Тепловые карты</div><div class="bi-card-tx">Матрица «Регион × Ступень» и «Предмет × Класс». Цветовая градация: зелёный >80%, синий 70-80%, жёлтый 60-70%, красный <60%.</div></div>
+            <div class="bi-card"><div class="bi-card-t">📈 Динамика</div><div class="bi-card-tx">Линейные графики за 5 лет, столбчатые диаграммы сравнения регионов, bubble-chart школ. Переключаемые сценарии прогноза.</div></div>
+            <div class="bi-card"><div class="bi-card-t">🔽 Drill-down</div><div class="bi-card-tx">КР → Область → Район → Школа → Класс → Предмет. Клик на элемент = переход на следующий уровень детализации.</div></div>
+            <div class="bi-card"><div class="bi-card-t">⚠️ Индикаторы риска</div><div class="bi-card-tx">Автоматические оповещения при падении ниже порога. Рейтинг школ по риску. Красный <60%, оранжевый 60-70%, жёлтый 70-80%, зелёный >80%.</div></div>
+        </div>
+        <div class="cb a a3" style="text-align:center;padding:20px;margin-bottom:32px">
+            <div style="font-size:13px;font-weight:700;color:var(--blue-600);margin-bottom:6px">Логика Drill-down</div>
+            <div style="font-size:18px;font-weight:800;color:var(--blue-900);letter-spacing:.5px">🇰🇬 КР → Жалал-Абад → Чаткал → А.Айымбетов → 7 класс → Физика</div>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ========== 6. ПЛАН ЗАКУПОК ========== -->
+    <section class="section">
+        <h2 class="sec-t a">Приоритетный план закупок</h2>
+        <p class="sec-d a a1">Ранжирование по уровню риска и срочности. Средняя цена ~450 сом/экз.</p>
+        <div class="tw a a2">
+            <table>
+                <thead><tr><th>П-т</th><th>Регион / объект</th><th>Содержание</th><th>Кл.</th><th>Экз. (тыс.)</th><th>Стоим. (млн сом)</th><th>Риск</th><th>Срок</th></tr></thead>
+                <tbody>
+                <tr><td class="c" style="font-weight:700;color:var(--red)">1</td><td>г. Бишкек (все школы)</td><td>Комплексная закупка</td><td class="c">1-11</td><td class="n">~450</td><td class="n">~202,5</td><td><span class="rb rb-c">Крит.</span></td><td class="c">Немедленно</td></tr>
+                <tr><td class="c" style="font-weight:700;color:var(--red)">2</td><td>г. Ош (все школы)</td><td>Комплексная закупка</td><td class="c">1-11</td><td class="n">~150</td><td class="n">~67,5</td><td><span class="rb rb-c">Крит.</span></td><td class="c">Немедленно</td></tr>
+                <tr><td class="c" style="font-weight:700;color:var(--orange)">3</td><td>Ош обл., Чүй обл.</td><td>Точечная по предметам</td><td class="c">5-11</td><td class="n">~300</td><td class="n">~135</td><td><span class="rb rb-h">Выс.</span></td><td class="c">2026 Q1-Q2</td></tr>
+                <tr><td class="c" style="font-weight:700">4</td><td>Жалал-Абад: Манас, Базар-Коргон</td><td>Целевая закупка</td><td class="c">1-11</td><td class="n">~35</td><td class="n">~15,8</td><td><span class="rb rb-h">Выс.</span></td><td class="c">2026 Q2</td></tr>
+                <tr><td class="c" style="font-weight:700">5</td><td>Школа А.Айымбетова</td><td>10-11кл: физ, алг, геом, англ</td><td class="c">10-11</td><td class="n">~0,05</td><td class="n">~0,02</td><td><span class="rb rb-c">Крит.</span></td><td class="c">Немедленно</td></tr>
+                <tr><td class="c">6</td><td>Все регионы</td><td>Англ. язык (Take Off with English)</td><td class="c">3-11</td><td class="n">~200</td><td class="n">~90</td><td><span class="rb rb-m">Сред.</span></td><td class="c">2026-27</td></tr>
+                <tr><td class="c">7</td><td>Все регионы</td><td>Списание + замена устаревших</td><td class="c">1-11</td><td class="n">~500</td><td class="n">~225</td><td><span class="rb rb-m">Сред.</span></td><td class="c">2026-28</td></tr>
+                <tr><td class="c">8</td><td>Все регионы</td><td>Новые учебники 12-л. программы</td><td class="c">1-4</td><td class="n">~300</td><td class="n">~135</td><td><span class="rb rb-m">Сред.</span></td><td class="c">2027-28</td></tr>
+                <tr class="tr-total"><td></td><td>ИТОГО ОЦЕНОЧНАЯ ПОТРЕБНОСТЬ</td><td></td><td></td><td class="n">~1 935</td><td class="n">~870,8</td><td></td><td></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ========== 7. РЕКОМЕНДАЦИИ ========== -->
+    <section class="section">
+        <h2 class="sec-t a">Рекомендации для управленческих решений</h2><p class="sec-d"></p>
+        <div class="ig a a1">
+            <div class="ic ic--r"><div class="it"><span class="id id-r"></span>Стратегический: бюджет</div><div class="ix">Увеличение ежегодного финансирования закупок на <b>30-40%</b> для достижения целевой обеспеченности 80% к 2028 году. Общая потребность: <b>~2,7 млрд сом</b> за 5 лет.</div></div>
+            <div class="ic ic--o"><div class="it"><span class="id id-o"></span>Стратегический: перераспределение</div><div class="ix">Создание <b>цифрового реестра учебников</b> для межрегионального обмена. 3,8 млн экз. простаивают — часть можно перенаправить в дефицитные регионы.</div></div>
+            <div class="ic ic--b"><div class="it"><span class="id id-b"></span>Тактический: приоритеты</div><div class="ix">Первоочередные поставки: <b>Бишкек (62%)</b>, <b>Ош город (67%)</b>, районы <b>Манас (70%)</b>, <b>Базар-Коргон (72%)</b>. Аудит фонда Майлы-Суу (91% обеспеч., 64% исп.).</div></div>
+            <div class="ic ic--g"><div class="it"><span class="id id-g"></span>Операционный: BI-мониторинг</div><div class="ix">Внедрение <b>BI-дашборда</b> с drill-down до уровня школы и предмета. Автоматические оповещения при падении обеспеченности ниже 70%. Ежемесячная актуализация Д-10.</div></div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-t">Дата подготовки: 12 февраля 2026 г. | Источники: отчёты Д-10 от 26.12.2025 и 11.02.2026 | ГУ «Окуу Китеби» при МОН КР</div>
+    </footer>
+
+</div><!-- /container -->
+
+<script>
+    const F='DM Sans',M='JetBrains Mono';Chart.defaults.font={family:F,size:11};Chart.defaults.color='#5a6070';
+    const gc='rgba(223,226,234,.6)';
+
+    // Rankings
+    const R=[{n:'Талас',o:81.68,u:76.35},{n:'Нарын',o:81.62,u:74.87},{n:'Жалал-Абад',o:79.44,u:73.02},{n:'Ысык-Көл',o:76.61,u:72.79},{n:'Чүй',o:75.02,u:66.13},{n:'Баткен',o:74.67,u:71.80},{n:'Ош обл.',o:70.89,u:69.18},{n:'Ош ш.',o:67.49,u:74.01},{n:'Бишкек ш.',o:62.39,u:60.84}];
+    function bRk(id,k){const el=document.getElementById(id);[...R].sort((a,b)=>b[k]-a[k]).forEach(r=>{const v=r[k],w=(v/90*100).toFixed(1),c=v>=80?'#1da05a':v>=75?'#2b6bd6':v>=70?'#e8a820':'#e04040';el.innerHTML+=`<div class="rk-item"><div class="rk-name">${r.n}</div><div class="rk-bar-w"><div class="rk-bar" style="width:${w}%;background:${c}"><span>${v.toFixed(2)}%</span></div></div></div>`})}
+    bRk('rk1','o');bRk('rk2','u');
+
+    // Bar chart
+    new Chart(document.getElementById('ch1'),{type:'bar',data:{labels:R.map(r=>r.n).reverse(),datasets:[{label:'% обеспеч.',data:R.map(r=>r.o).reverse(),backgroundColor:'rgba(43,107,214,.65)',borderRadius:4,barPercentage:.6},{label:'% исп.',data:R.map(r=>r.u).reverse(),backgroundColor:'rgba(29,160,90,.55)',borderRadius:4,barPercentage:.6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{usePointStyle:true,pointStyle:'circle',padding:14}}},scales:{y:{min:50,max:90,grid:{color:gc},ticks:{callback:v=>v+'%'}},x:{grid:{display:false},ticks:{maxRotation:45,minRotation:30,font:{size:10}}}}}});
+
+    // Donut
+    new Chart(document.getElementById('ch2'),{type:'doughnut',data:{labels:['Используется (69,83%)','Не используется (30,17%)'],datasets:[{data:[8843693,3821596],backgroundColor:['#22c55e','#ef4444'],borderWidth:0,cutout:'65%'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',padding:16}}}}});
+
+    // Subject table + chart
+    const S=[
+        {s:'Математика',cl:'1-11',st:104,f:125,u:85,n:104,d:21,p:120.2,ob:.68,w:15,r:'low'},
+        {s:'Кыргыз тили',cl:'1-11',st:104,f:98,u:76,n:104,d:-6,p:94.2,ob:.78,w:20,r:'med'},
+        {s:'Русский язык',cl:'1-11',st:104,f:82,u:55,n:104,d:-22,p:78.8,ob:.67,w:25,r:'med'},
+        {s:'Англис тили',cl:'3-11',st:83,f:68,u:53,n:83,d:-15,p:81.9,ob:.78,w:18,r:'med'},
+        {s:'Тарых',cl:'5-11',st:67,f:73,u:65,n:67,d:6,p:109,ob:.89,w:12,r:'low'},
+        {s:'Биология',cl:'6-11',st:55,f:25,u:23,n:55,d:-30,p:45.5,ob:.92,w:10,r:'crit'},
+        {s:'Физика',cl:'7-11',st:43,f:32,u:20,n:43,d:-11,p:74.4,ob:.63,w:30,r:'high'},
+        {s:'Химия',cl:'8-11',st:37,f:22,u:13,n:37,d:-15,p:59.5,ob:.59,w:22,r:'crit'},
+        {s:'География',cl:'6-11',st:55,f:27,u:26,n:55,d:-28,p:49.1,ob:.96,w:14,r:'crit'},
+        {s:'Информатика',cl:'5-11',st:67,f:56,u:44,n:67,d:-11,p:83.6,ob:.79,w:8,r:'med'},
+        {s:'Алгебра',cl:'7-11',st:43,f:35,u:21,n:43,d:-8,p:81.4,ob:.60,w:28,r:'med'},
+        {s:'Геометрия',cl:'7-11',st:43,f:22,u:22,n:43,d:-21,p:51.2,ob:1,w:15,r:'crit'},
+        {s:'Көркөм өнөр',cl:'1-8',st:66,f:43,u:38,n:66,d:-23,p:65.2,ob:.88,w:12,r:'high'},
+        {s:'Технология',cl:'5-6',st:22,f:13,u:13,n:22,d:-9,p:59.1,ob:1,w:15,r:'high'},
+        {s:'Адам жана коом',cl:'5-11',st:67,f:57,u:41,n:67,d:-10,p:85.1,ob:.72,w:12,r:'med'},
+    ];
+    const tb=document.getElementById('subjectTbody');
+    S.forEach(s=>{const rc={crit:'rb-c',high:'rb-h',med:'rb-m',low:'rb-l'}[s.r];const rl={crit:'Крит.',high:'Выс.',med:'Сред.',low:'Низк.'}[s.r];const dc=s.d<0?'color:var(--red);font-weight:700':s.d>0?'color:var(--green)':'';const pc=s.p<60?'pL':s.p<75?'pM':'';
+        tb.innerHTML+=`<tr><td style="font-weight:600">${s.s}</td><td class="c mono" style="font-size:11px">${s.cl}</td><td class="c mono">${s.st}</td><td class="c mono">${s.f}</td><td class="c mono">${s.u}</td><td class="c mono">${s.n}</td><td class="c mono" style="${dc}">${s.d>0?'+':''}${s.d}</td><td class="c mono ${pc}">${s.p.toFixed(1)}%</td><td class="c mono">${s.ob.toFixed(2)}</td><td class="c mono">${s.w}%</td><td><span class="rb ${rc}">${rl}</span></td></tr>`});
+
+    // Subject bar chart
+    const sortedS=[...S].sort((a,b)=>a.p-b.p);
+    new Chart(document.getElementById('chSubj'),{type:'bar',data:{labels:sortedS.map(s=>s.s),datasets:[{data:sortedS.map(s=>s.p),backgroundColor:sortedS.map(s=>s.p<60?'rgba(224,64,64,.6)':s.p<75?'rgba(232,119,46,.6)':s.p<85?'rgba(43,107,214,.5)':'rgba(29,160,90,.5)'),borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{min:30,max:130,grid:{color:gc},ticks:{callback:v=>v+'%'}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+
+    // Risk indicators
+    const ri=document.getElementById('riskInd');
+    S.filter(s=>s.r==='crit'||s.r==='high').sort((a,b)=>a.p-b.p).forEach(s=>{const c=s.r==='crit'?'var(--red)':'var(--orange)';
+        ri.innerHTML+=`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><span style="font-size:13px;font-weight:600">${s.s}</span><span class="rb ${s.r==='crit'?'rb-c':'rb-h'}">деф. ${Math.abs(s.d)} экз.</span></div><div class="pb"><div class="pf" style="width:${s.p}%;background:${c}"></div></div><div style="font-size:10px;color:var(--g500);margin-top:2px">${s.p.toFixed(1)}% обеспеченности | оборач. ${s.ob.toFixed(2)} | износ ${s.w}%</div></div>`});
+
+    // Forecast charts
+    const yrs=['2025','2026','2027','2028','2029','2030'];
+    const fd={base:{o:[74.4,73.1,71.5,70.2,69,67.8],s:[1419,1465,1512,1560,1610,1662],f:[12.7,12.9,13.2,13.5,13.8,14]},opt:{o:[74.4,76,78.5,81,83.5,86],s:[1419,1465,1512,1560,1610,1662],f:[12.7,13.5,14.8,16.2,17.5,18.8]},stress:{o:[74.4,71,67.5,63,59,55],s:[1419,1480,1545,1615,1690,1770],f:[12.7,12.5,12.4,12.2,12,11.8]}};
+    let cs='base',cFc,cPF;
+    function rFc(){const d=fd[cs];if(cFc)cFc.destroy();if(cPF)cPF.destroy();
+        cFc=new Chart(document.getElementById('chFc'),{type:'line',data:{labels:yrs,datasets:[
+                    {label:'Базовый',data:fd.base.o,borderColor:'#2b6bd6',borderWidth:cs==='base'?3:1,borderDash:cs!=='base'?[5,5]:[],pointRadius:cs==='base'?4:2,tension:.3,backgroundColor:'transparent'},
+                    {label:'Оптимистичный',data:fd.opt.o,borderColor:'#22c55e',borderWidth:cs==='opt'?3:1,borderDash:cs!=='opt'?[5,5]:[],pointRadius:cs==='opt'?4:2,tension:.3,backgroundColor:'transparent'},
+                    {label:'Стресс',data:fd.stress.o,borderColor:'#ef4444',borderWidth:cs==='stress'?3:1,borderDash:cs!=='stress'?[5,5]:[],pointRadius:cs==='stress'?4:2,tension:.3,backgroundColor:'transparent'},
+                    {label:'Целевой (80%)',data:[80,80,80,80,80,80],borderColor:'rgba(168,85,247,.35)',borderDash:[8,4],borderWidth:1,pointRadius:0,backgroundColor:'transparent'}
+                ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},usePointStyle:true,pointStyle:'circle',padding:14}}},scales:{y:{min:50,max:95,grid:{color:gc},ticks:{callback:v=>v+'%'}},x:{grid:{color:gc}}}}});
+        cPF=new Chart(document.getElementById('chPF'),{type:'bar',data:{labels:yrs,datasets:[
+                    {label:'Контингент (тыс.)',data:d.s,backgroundColor:'rgba(168,85,247,.45)',borderColor:'#a855f7',borderWidth:1,yAxisID:'y',borderRadius:4},
+                    {label:'Фонд (млн экз.)',data:d.f,backgroundColor:'rgba(6,182,212,.45)',borderColor:'#06b6d4',borderWidth:1,yAxisID:'y1',borderRadius:4}
+                ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},usePointStyle:true,pointStyle:'circle',padding:14}}},scales:{y:{position:'left',grid:{color:gc},title:{display:true,text:'тыс.',color:'#7a8090',font:{size:9}}},y1:{position:'right',grid:{display:false},title:{display:true,text:'млн',color:'#7a8090',font:{size:9}}},x:{grid:{display:false}}}}});
+    }rFc();
+    function setSc(s,el){cs=s;document.querySelectorAll('.stb').forEach(t=>t.classList.remove('active'));el.classList.add('active');rFc()}
+
+    // Risk subjects
+    const rs=document.getElementById('riskSubj');
+    [{n:'Англ. язык (3-11кл)',d:'Полная замена на Take Off with English',r:'crit'},{n:'Биология (6-11кл)',d:'Дефицит 45% + высокий износ',r:'crit'},{n:'Физика (10-11кл)',d:'0% обеспеченности в старших классах',r:'crit'},{n:'Математика (1-6кл)',d:'Переход на Сингапурскую методику',r:'high'},{n:'Геометрия (7-9кл)',d:'51% обеспеченности, учебники 2015г.',r:'high'}].forEach(r=>{
+        rs.innerHTML+=`<div style="padding:10px 0;border-bottom:1px solid var(--g200)"><div style="display:flex;justify-content:space-between"><span style="font-size:13px;font-weight:600">${r.n}</span><span class="rb ${r.r==='crit'?'rb-c':'rb-h'}">${r.r==='crit'?'Крит.':'Выс.'}</span></div><div style="font-size:11px;color:var(--g500);margin-top:2px">${r.d}</div></div>`});
+
+    // Risk regions
+    const rg=document.getElementById('riskReg');
+    [{n:'Бишкек ш.',p:62.4,g:'+4.5%/год',r:'crit'},{n:'Ош ш.',p:67.5,g:'+3.8%/год',r:'high'},{n:'Ош обл.',p:70.9,g:'+3.2%/год',r:'high'},{n:'Баткен',p:74.7,g:'+2.8%/год',r:'med'},{n:'Чүй',p:75.0,g:'+3.5%/год',r:'med'}].forEach(r=>{const c=r.r==='crit'?'var(--red)':r.r==='high'?'var(--orange)':'var(--blue-500)';
+        rg.innerHTML+=`<div style="padding:10px 0;border-bottom:1px solid var(--g200)"><div style="display:flex;justify-content:space-between"><span style="font-size:13px;font-weight:600">${r.n}</span><span class="rb ${r.r==='crit'?'rb-c':r.r==='high'?'rb-h':'rb-m'}">${r.p}%</span></div><div style="font-size:11px;color:var(--g500);margin-top:2px">Рост контингента: ${r.g}</div><div class="pb" style="margin-top:4px"><div class="pf" style="width:${r.p}%;background:${c}"></div></div></div>`});
+
+    // Heatmap
+    const hm=document.getElementById('heatmap');
+    const hd=[['Бишкек ш.',[68,60,52,62,61]],['Ош ш.',[72,66,58,67,74]],['Баткен',[80,73,65,75,72]],['Жалал-Абад',[85,78,68,79,73]],['Нарын',[88,80,70,82,75]],['Ош обл.',[76,70,60,71,69]],['Талас',[87,81,72,82,76]],['Чүй',[80,74,62,75,66]],['Ысык-Көл',[82,76,64,77,73]]];
+    function hc(v){return v>=80?'#dcfce7':v>=70?'#dbeafe':v>=60?'#fef3c7':'#fee2e2'}
+    function ht(v){return v>=80?'#166534':v>=70?'#1e40af':v>=60?'#92400e':'#991b1b'}
+    hd.forEach(([n,vs])=>{let r=`<div class="hm-row"><div class="hm-label">${n}</div>`;vs.forEach(v=>{r+=`<div class="hm-cell" style="background:${hc(v)};color:${ht(v)}">${v}%</div>`});r+='</div>';hm.innerHTML+=r});
+</script>
+</body>
+</html>
+
